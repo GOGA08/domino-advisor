@@ -173,56 +173,58 @@ class DominoApp(App):
         self.controller = GameController(match_target=150)
         self.selected_tile = None
 
-        root = BoxLayout(orientation="vertical", spacing=dp(4), padding=dp(4))
+        root = BoxLayout(orientation="vertical", spacing=dp(2), padding=dp(2))
 
         self.top = Label(text="დააჭირე 'ახალი თამაში'-ს", size_hint_y=None,
-                         height=dp(34), font_size=dp(15), bold=True)
+                         height=dp(26), font_size=dp(12), bold=True)
         root.add_widget(self.top)
 
-        body = BoxLayout(orientation="horizontal", spacing=dp(6))
+        body = BoxLayout(orientation="horizontal", spacing=dp(3))
         self.board = BoardWidget(self.controller, on_end_tap=self.end_tapped)
-        self.board.size_hint_x = 0.68
+        self.board.size_hint_x = 0.62
         body.add_widget(self.board)
 
-        right = BoxLayout(orientation="vertical", size_hint_x=0.32, spacing=dp(4))
-        right.add_widget(Label(text="თქვენი ფილები", size_hint_y=None, height=dp(22), font_size=dp(13)))
-        self.hand_grid = GridLayout(cols=4, spacing=dp(3), size_hint=(1, None), height=dp(56))
+        right = BoxLayout(orientation="vertical", size_hint_x=0.38, spacing=dp(2))
+        self.hand_grid = GridLayout(cols=4, spacing=dp(2), size_hint=(1, None), height=dp(34))
         right.add_widget(self.hand_grid)
 
-        self.btn_draw = Button(text="მე ავიღე", size_hint_y=None, height=dp(40))
-        self.btn_draw.bind(on_release=lambda *a: self.me_draw())
-        self.btn_pass = Button(text="მე ვაგდებ", size_hint_y=None, height=dp(40))
-        self.btn_pass.bind(on_release=lambda *a: self.me_pass())
-        right.add_widget(self.btn_draw)
-        right.add_widget(self.btn_pass)
+        merow = BoxLayout(size_hint_y=None, height=dp(32), spacing=dp(2))
+        self.btn_draw = Button(text="მე ავიღე", font_size=dp(12),
+                               on_release=lambda *a: self.me_draw())
+        self.btn_pass = Button(text="მე ვაგდებ", font_size=dp(12),
+                               on_release=lambda *a: self.me_pass())
+        merow.add_widget(self.btn_draw)
+        merow.add_widget(self.btn_pass)
+        right.add_widget(merow)
 
-        right.add_widget(Label(text="მოწინააღმდეგე", size_hint_y=None, height=dp(22), font_size=dp(13)))
-        self.btn_opp_played = Button(text="ითამაშა", size_hint_y=None, height=dp(40))
-        self.btn_opp_played.bind(on_release=lambda *a: self.opp_played())
-        self.btn_opp_drew = Button(text="აიღო", size_hint_y=None, height=dp(40))
-        self.btn_opp_drew.bind(on_release=lambda *a: self.opp_drew())
-        self.btn_opp_passed = Button(text="გაატარა", size_hint_y=None, height=dp(40))
-        self.btn_opp_passed.bind(on_release=lambda *a: self.opp_passed())
-        right.add_widget(self.btn_opp_played)
-        right.add_widget(self.btn_opp_drew)
-        right.add_widget(self.btn_opp_passed)
+        opprow = BoxLayout(size_hint_y=None, height=dp(32), spacing=dp(2))
+        self.btn_opp_played = Button(text="ითამაშა", font_size=dp(12),
+                                     on_release=lambda *a: self.opp_played())
+        self.btn_opp_drew = Button(text="აიღო", font_size=dp(12),
+                                   on_release=lambda *a: self.opp_drew())
+        self.btn_opp_passed = Button(text="გაატარა", font_size=dp(12),
+                                     on_release=lambda *a: self.opp_passed())
+        opprow.add_widget(self.btn_opp_played)
+        opprow.add_widget(self.btn_opp_drew)
+        opprow.add_widget(self.btn_opp_passed)
+        right.add_widget(opprow)
         body.add_widget(right)
         root.add_widget(body)
 
-        zrow = BoxLayout(size_hint_y=None, height=dp(40), spacing=dp(6))
-        zrow.add_widget(Button(text="ახალი თამაში", size_hint_x=None, width=dp(120),
-                               on_release=lambda *a: self.new_game()))
-        zrow.add_widget(Button(text="ახალი რაუნდი", size_hint_x=None, width=dp(120),
-                               on_release=lambda *a: self.new_round()))
-        zrow.add_widget(Button(text="zoom +", size_hint_x=None, width=dp(64),
-                               on_release=lambda *a: self.board.zoom_by(1.25)))
-        zrow.add_widget(Button(text="zoom -", size_hint_x=None, width=dp(64),
-                               on_release=lambda *a: self.board.zoom_by(1 / 1.25)))
-        zrow.add_widget(Button(text="ცენტრი", size_hint_x=None, width=dp(80),
-                               on_release=lambda *a: self.board.reset_view()))
+        zrow = BoxLayout(size_hint_y=None, height=dp(32), spacing=dp(3))
+        zrow.add_widget(Button(text="ახალი თამაში", size_hint_x=None, width=dp(92),
+                               font_size=dp(11), on_release=lambda *a: self.new_game()))
+        zrow.add_widget(Button(text="ახალი რაუნდი", size_hint_x=None, width=dp(92),
+                               font_size=dp(11), on_release=lambda *a: self.new_round()))
+        zrow.add_widget(Button(text="zoom +", size_hint_x=None, width=dp(52),
+                               font_size=dp(11), on_release=lambda *a: self.board.zoom_by(1.25)))
+        zrow.add_widget(Button(text="zoom -", size_hint_x=None, width=dp(52),
+                               font_size=dp(11), on_release=lambda *a: self.board.zoom_by(1 / 1.25)))
+        zrow.add_widget(Button(text="ცენტრი", size_hint_x=None, width=dp(64),
+                               font_size=dp(11), on_release=lambda *a: self.board.reset_view()))
         root.add_widget(zrow)
 
-        self.rec = Label(text="", size_hint_y=None, height=dp(96), font_size=dp(18),
+        self.rec = Label(text="", size_hint_y=None, height=dp(56), font_size=dp(14),
                          halign="left", valign="middle")
         self.rec.bind(size=lambda *a: setattr(self.rec, "text_size", (self.rec.width - 10, None)))
         root.add_widget(self.rec)
@@ -244,15 +246,15 @@ class DominoApp(App):
         my_turn = (c.current_player == "me" and not c.round_over)
         opp_turn = (c.current_player == "opp" and not c.round_over)
         turn = "თქვენი სვლაა" if my_turn else ("მოწინააღმდეგის სვლა" if opp_turn else "—")
-        self.top.text = (f"მატჩი: მე {gs.my_score} - {gs.opp_score}   (სამიზნე {gs.match_target})"
-                         f"   |   რაუნდი {gs.round_number}   |   {turn}")
+        self.top.text = (f"მე {gs.my_score} - {gs.opp_score}  (სამიზნე {gs.match_target})"
+                         f"  |  რაუნდი {gs.round_number}  |  {turn}")
 
         hand = c.my_hand()
         rows = max(1, (len(hand) + 3) // 4)
-        self.hand_grid.height = rows * dp(50) + (rows - 1) * dp(3)
+        self.hand_grid.height = rows * dp(32) + (rows - 1) * dp(2)
         self.hand_grid.clear_widgets()
         for t in hand:
-            b = Button(text=str(t), font_size=dp(15), disabled=not my_turn,
+            b = Button(text=str(t), font_size=dp(12), disabled=not my_turn,
                        background_color=(0.6, 1, 0.6, 1) if my_turn else (0.8, 0.8, 0.8, 1))
             b.bind(on_release=lambda w, t=t: self.select_tile(t))
             self.hand_grid.add_widget(b)
@@ -295,7 +297,7 @@ class DominoApp(App):
         else:
             line1 = f"რეკომენდაცია: ითამაშე {tile} პიპზე {pip}.  [{stage}]"
         alts = []
-        for ms in scored[:4]:
+        for ms in scored[:3]:
             p2 = self.pip_for_eid(ms.end_id)
             where = f"პიპ{p2}" if p2 is not None else "დაწყება"
             alts.append(f"{ms.tile} - {where} {ms.win_prob:.0%}")
