@@ -40,9 +40,9 @@ from board_widget import BoardWidget
 
 
 def pip_row(parent, groupname, setter):
-    row = BoxLayout(size_hint_y=None, height=dp(48), spacing=dp(2))
+    row = BoxLayout(size_hint_y=None, height=dp(42), spacing=dp(2))
     for d in range(7):
-        tb = ToggleButton(text=str(d), group=groupname, font_size=dp(20))
+        tb = ToggleButton(text=str(d), group=groupname, font_size=dp(18))
         tb.bind(state=lambda w, val, d=d: (setter(d) if w.state == "down" else None))
         row.add_widget(tb)
     parent.add_widget(row)
@@ -53,11 +53,13 @@ class PipPicker(Popup):
     """Big 0-6 pip keypad to build one tile. callback(tile_or_None)."""
 
     def __init__(self, callback, title="აირჩიე ფილა", **kw):
-        super().__init__(title=title, size_hint=(0.92, 0.66), **kw)
+        super().__init__(title=title, size_hint=(0.96, 0.94), **kw)
         self.callback = callback
         self.sel = {"a": -1, "b": -1}
-        box = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
-        self.preview = Label(text="—:—", font_size=dp(28), size_hint_y=None, height=dp(54))
+        box = BoxLayout(orientation="vertical", spacing=dp(3), padding=dp(6),
+                        size_hint_y=None)
+        box.bind(minimum_height=box.setter("height"))
+        self.preview = Label(text="—:—", font_size=dp(22), size_hint_y=None, height=dp(34))
 
         def seta(d):
             self.sel["a"] = d
@@ -67,18 +69,20 @@ class PipPicker(Popup):
             self.sel["b"] = d
             self._upd()
 
-        box.add_widget(Label(text="პირველი რიცხვი", size_hint_y=None, height=dp(24)))
+        box.add_widget(Label(text="პირველი რიცხვი", size_hint_y=None, height=dp(18), font_size=dp(13)))
         pip_row(box, f"{id(self)}a", seta)
-        box.add_widget(Label(text="მეორე რიცხვი", size_hint_y=None, height=dp(24)))
+        box.add_widget(Label(text="მეორე რიცხვი", size_hint_y=None, height=dp(18), font_size=dp(13)))
         pip_row(box, f"{id(self)}b", setb)
         box.add_widget(self.preview)
-        btns = BoxLayout(size_hint_y=None, height=dp(50), spacing=dp(8))
-        b_ok = Button(text="დადასტურება", on_release=self._ok)
-        b_cancel = Button(text="გაუქმება", on_release=self._cancel)
+        btns = BoxLayout(size_hint_y=None, height=dp(42), spacing=dp(6))
+        b_ok = Button(text="დადასტურება", on_release=self._ok, font_size=dp(13))
+        b_cancel = Button(text="გაუქმება", on_release=self._cancel, font_size=dp(13))
         btns.add_widget(b_ok)
         btns.add_widget(b_cancel)
         box.add_widget(btns)
-        self.content = box
+        sv = ScrollView(do_scroll_x=False)
+        sv.add_widget(box)
+        self.content = sv
 
     def _upd(self):
         a, b = self.sel["a"], self.sel["b"]
@@ -101,13 +105,15 @@ class HandBuilder(Popup):
     """Click pips to add N tiles. callback(list_of_tiles_or_None)."""
 
     def __init__(self, count=7, callback=None, title="შეიყვანე ფილები", **kw):
-        super().__init__(title=title, size_hint=(0.95, 0.9), **kw)
+        super().__init__(title=title, size_hint=(0.96, 0.96), **kw)
         self.count = count
         self.callback = callback
         self.chosen = []
         self.sel = {"a": -1, "b": -1}
-        box = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
-        self.list_lbl = Label(text="(ცარიელი)", size_hint_y=None, height=dp(46), font_size=dp(16))
+        box = BoxLayout(orientation="vertical", spacing=dp(3), padding=dp(6),
+                        size_hint_y=None)
+        box.bind(minimum_height=box.setter("height"))
+        self.list_lbl = Label(text="(ცარიელი)", size_hint_y=None, height=dp(30), font_size=dp(14))
         box.add_widget(self.list_lbl)
 
         def seta(d):
@@ -118,22 +124,24 @@ class HandBuilder(Popup):
             self.sel["b"] = d
             self._upd()
 
-        box.add_widget(Label(text="პირველი რიცხვი", size_hint_y=None, height=dp(22)))
+        box.add_widget(Label(text="პირველი რიცხვი", size_hint_y=None, height=dp(16), font_size=dp(12)))
         pip_row(box, f"{id(self)}a", seta)
-        box.add_widget(Label(text="მეორე რიცხვი", size_hint_y=None, height=dp(22)))
+        box.add_widget(Label(text="მეორე რიცხვი", size_hint_y=None, height=dp(16), font_size=dp(12)))
         pip_row(box, f"{id(self)}b", setb)
-        self.preview = Label(text="—:—", font_size=dp(22), size_hint_y=None, height=dp(38))
+        self.preview = Label(text="—:—", font_size=dp(18), size_hint_y=None, height=dp(30))
         box.add_widget(self.preview)
-        row = BoxLayout(size_hint_y=None, height=dp(50), spacing=dp(8))
-        row.add_widget(Button(text="დამატება", on_release=self._add))
-        row.add_widget(Button(text="უკან", on_release=self._undo))
+        row = BoxLayout(size_hint_y=None, height=dp(40), spacing=dp(6))
+        row.add_widget(Button(text="დამატება", on_release=self._add, font_size=dp(13)))
+        row.add_widget(Button(text="უკან", on_release=self._undo, font_size=dp(13)))
         box.add_widget(row)
-        self.status = Label(text=f"0 / {count}", size_hint_y=None, height=dp(26))
+        self.status = Label(text=f"0 / {count}", size_hint_y=None, height=dp(20), font_size=dp(12))
         box.add_widget(self.status)
-        self.done_btn = Button(text="დაწყება", size_hint_y=None, height=dp(52),
-                               on_release=self._done, disabled=True)
+        self.done_btn = Button(text="დაწყება", size_hint_y=None, height=dp(40),
+                               on_release=self._done, disabled=True, font_size=dp(13))
         box.add_widget(self.done_btn)
-        self.content = box
+        sv = ScrollView(do_scroll_x=False)
+        sv.add_widget(box)
+        self.content = sv
 
     def _upd(self):
         a, b = self.sel["a"], self.sel["b"]
@@ -477,13 +485,17 @@ class DominoApp(App):
         self.refresh()
 
     def _choose_pip(self, tile, pips, cb):
-        pop = Popup(title=f"{tile} — რომელ პიპზე?", size_hint=(0.8, 0.55))
-        box = BoxLayout(orientation="vertical", spacing=dp(8), padding=dp(10))
+        pop = Popup(title=f"{tile} — რომელ პიპზე?", size_hint=(0.85, 0.85))
+        box = BoxLayout(orientation="vertical", spacing=dp(4), padding=dp(6),
+                        size_hint_y=None)
+        box.bind(minimum_height=box.setter("height"))
         for p in pips:
-            b = Button(text=f"პიპი {p}", size_hint_y=None, height=dp(50), font_size=dp(16))
+            b = Button(text=f"პიპი {p}", size_hint_y=None, height=dp(44), font_size=dp(14))
             b.bind(on_release=lambda w, p=p: (pop.dismiss(), cb(p)))
             box.add_widget(b)
-        pop.content = box
+        sv = ScrollView(do_scroll_x=False)
+        sv.add_widget(box)
+        pop.content = sv
         pop.open()
 
     def opp_drew(self):
@@ -525,8 +537,8 @@ class DominoApp(App):
         HandBuilder(count=7, callback=got_tiles, title="აირჩიე შენი 7 ფილა").open()
 
     def _ask_leader(self, tiles, first):
-        pop = Popup(title="ვინ იწყებს?", size_hint=(0.85, 0.4))
-        box = BoxLayout(orientation="vertical", spacing=dp(8), padding=dp(10))
+        pop = Popup(title="ვინ იწყებს?", size_hint=(0.85, 0.7))
+        box = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(8))
 
         def choose(leader):
             pop.dismiss()
@@ -539,9 +551,9 @@ class DominoApp(App):
             self.board.reset_view()
             self.refresh()
 
-        b1 = Button(text="მე ვიწყებ", size_hint_y=None, height=dp(52), font_size=dp(16))
+        b1 = Button(text="მე ვიწყებ", size_hint_y=None, height=dp(44), font_size=dp(14))
         b1.bind(on_release=lambda w: choose("me"))
-        b2 = Button(text="მოწინააღმდეგე იწყებს", size_hint_y=None, height=dp(52), font_size=dp(16))
+        b2 = Button(text="მოწინააღმდეგე იწყებს", size_hint_y=None, height=dp(44), font_size=dp(14))
         b2.bind(on_release=lambda w: choose("opp"))
         box.add_widget(b1)
         box.add_widget(b2)
