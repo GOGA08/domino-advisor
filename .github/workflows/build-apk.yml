@@ -30,7 +30,10 @@ jobs:
 
       - name: Build APK (debug)
         run: |
-          buildozer -v android debug 2>&1 | tail -n 80
+          set -o pipefail
+          buildozer -v android debug
+          echo '--- bin contents ---'
+          ls -la bin || true
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
