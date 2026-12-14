@@ -24,7 +24,6 @@ fullscreen = 0
 android.permissions =
 android.api = 31
 android.minapi = 21
-android.build_tools_version = 33.0.2
 android.ndk = 25b
 android.archs = arm64-v8a
 android.allow_backup = True

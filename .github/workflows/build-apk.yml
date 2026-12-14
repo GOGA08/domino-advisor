@@ -28,6 +28,21 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install buildozer "cython==0.29.36"
 
+      - name: Patch buildozer (skip prerelease build-tools like 38.0.0rc1)
+        run: |
+          python - <<'PY'
+          import pathlib
+          import buildozer.targets.android as a
+          p = pathlib.Path(a.__file__)
+          s = p.read_text()
+          old = "latest_v_build_tools = sorted(available_v_build_tools)[-1]"
+          new = ("_stable_bt = [v for v in available_v_build_tools if not v.is_prerelease]\n"
+                 "        latest_v_build_tools = sorted(_stable_bt)[-1] if _stable_bt else sorted(available_v_build_tools)[-1]")
+          assert old in s, "patch target not found in android.py"
+          p.write_text(s.replace(old, new))
+          print("Patched buildozer: prerelease build-tools will be skipped")
+          PY
+
       - name: Build APK (debug)
         run: |
           set -o pipefail
