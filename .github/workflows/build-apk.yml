@@ -23,6 +23,13 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Use Java 17 for Gradle (runner default JDK 25 is too new)
+        run: |
+          JDK17=$(ls -d /usr/lib/jvm/*17* | head -n1)
+          echo "Using JDK: $JDK17"
+          echo "JAVA_HOME=$JDK17" >> "$GITHUB_ENV"
+          echo "$JDK17/bin" >> "$GITHUB_PATH"
+
       - name: Install buildozer
         run: |
           python -m pip install --upgrade pip
